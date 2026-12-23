@@ -1,7 +1,9 @@
 import type { Awards } from '../../engine/index.ts';
 import type { RoomView } from '../../room/core.ts';
-import { Helmet } from '../parts/Helmet.tsx';
+import { Confetti } from '../parts/Confetti.tsx';
+import { Podium } from '../parts/Podium.tsx';
 import { ScoreTable } from '../parts/ScoreTable.tsx';
+import { SoundButton } from '../parts/SoundButton.tsx';
 import { playersOf } from '../players.ts';
 import { useLanguage } from '../text/index.ts';
 
@@ -18,7 +20,7 @@ export function FinalScoreboard({ view, onRematch, onHome, onFeedback }: Props) 
   const awards = view.awards!;
   const row = (seat: number) => view.standings.find((standing) => standing.seat === seat)!;
   const namesOf = (seats: readonly number[]) => seats.map((seat) => players[seat].name).join(t.and);
-  const [champion] = awards.champion;
+  const champions = awards.champion.map((seat) => players[seat]);
 
   const prizes: { key: Exclude<keyof Awards, 'champion'>; title: string; why: (seat: number) => string }[] = [
     { key: 'comboMaster', title: 'Combo Master', why: (seat) => t.final.comboMaster(row(seat).bestCombo) },
@@ -32,15 +34,18 @@ export function FinalScoreboard({ view, onRematch, onHome, onFeedback }: Props) 
 
   return (
     <main className="screen final">
+      <Confetti winners={champions} />
       <header className="final-head">
-        <Helmet player={players[champion]} />
-        <div>
-          <small>Champion</small>
-          <h1>
-            {awards.champion.length === 1 && players[champion].you
-              ? t.final.youWin
-              : t.final.wins(namesOf(awards.champion), awards.champion.length > 1)}
-          </h1>
+        <div className={`final-stage ${champions.length > 1 ? 'final-shared' : ''}`}>
+          <Podium standings={view.standings} players={players} />
+          <div>
+            <small>Champion</small>
+            <h1>
+              {champions.length === 1 && champions[0].you
+                ? t.final.youWin
+                : t.final.wins(namesOf(awards.champion), champions.length > 1)}
+            </h1>
+          </div>
         </div>
       </header>
       <ScoreTable view={view} />
@@ -73,6 +78,7 @@ export function FinalScoreboard({ view, onRematch, onHome, onFeedback }: Props) 
           <button type="button" className="button" onClick={onHome}>
             {t.final.home}
           </button>
+          <SoundButton />
         </div>
       </footer>
     </main>

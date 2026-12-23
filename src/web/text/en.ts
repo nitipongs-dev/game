@@ -31,7 +31,7 @@ export const en: Text = {
   },
 
   pick: {
-    title: 'Keep one card for later',
+    title: 'Keep one for later',
     why: 'The other three are in play now. This one comes in when you fill your first card.',
     chain: 'More Wilds',
     treasure: 'More Gems',
@@ -57,6 +57,16 @@ export const en: Text = {
     marked: 'marked',
     canMark: 'can be marked',
     canShift: 'can be marked with ±1',
+  },
+
+  feel: {
+    sound: 'Sound',
+    vibration: 'Vibration',
+    on: 'on',
+    off: 'off',
+    mute: 'Turn the sound off',
+    unmute: 'Turn the sound on',
+    silenced: 'No sound? Turn off silent mode on your iPhone.',
   },
 
   hint: {
@@ -131,6 +141,7 @@ export const en: Text = {
       `Per number: usually ${median}s, slowest 10% over ${slow}s, ${timeUps} time-outs, ${passes} passes`,
     answers: (more, when) => `Another game: ${more} / Rules made sense: ${when}`,
     device: (size, phone) => `Screen: ${size} ${phone}`,
+    feel: (sound, vibration) => `Sound: ${sound ? 'on' : 'off'}, vibration: ${vibration ? 'on' : 'off'}`,
   },
 
   tutorial: {

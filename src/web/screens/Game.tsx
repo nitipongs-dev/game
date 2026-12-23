@@ -1,5 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import type { LocalRoom } from '../../room/adapters/local.ts';
+import type { RoomView } from '../../room/core.ts';
+import { roomCue } from '../cues.ts';
+import { useFeel } from '../feel.ts';
 import { useBackButton, useWakeLock } from '../hooks.ts';
 import { ScoreTable } from '../parts/ScoreTable.tsx';
 import { Sheet } from '../parts/Sheet.tsx';
@@ -29,31 +32,43 @@ type OpenSheet = 'menu' | 'help' | 'scores' | 'feedback';
 /** Follows one room through every stage. Whatever is open on top of the table pauses the game. */
 export function Game({ room, visit, games, onFinish, onLeave }: Props) {
   const { t } = useLanguage();
+  const { sound, vibration, give, speaker } = useFeel();
   const { view } = useSyncExternalStore(room.subscribe, room.getSnapshot);
   const [turn, setTurn] = useState(NEW_TURN);
   const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const [startedAt] = useState(() => room.now());
   const stats = useRef(newStats(startedAt));
 
-  const follow = useEffectEvent((tokens: number) => {
+  const follow = useEffectEvent((before: RoomView) => {
     const { view, events } = room.getSnapshot();
-    setTurn((turn) => nextTurn(turn, events, view.seat, tokens));
+    setTurn((turn) => nextTurn(turn, events, view.seat, before.tokens));
+    give(roomCue(view, events, before.stage));
     if (view.stage === 'finished' && stats.current.end === null) onFinish();
     track(stats.current, view, events, room.now());
     if (events.some((event) => event.type === 'mark' && event.seat === view.seat)) visit.marked();
-    return view.tokens;
+    return view;
   });
   useEffect(() => {
-    let { tokens } = room.getSnapshot().view;
+    let { view } = room.getSnapshot();
     return room.subscribe(() => {
-      tokens = follow(tokens);
+      view = follow(view);
     });
   }, [room]);
 
+  // At the end nothing is left to miss, so the winner's tune plays on.
+  const paused = sheet !== null && view.stage !== 'finished';
   useEffect(() => {
-    if (sheet) room.pause();
+    if (paused) room.pause();
     else room.resume();
-  }, [room, sheet]);
+    speaker.hold(paused);
+  }, [room, speaker, paused]);
+  useEffect(
+    () => () => {
+      speaker.hush();
+      speaker.hold(false);
+    },
+    [speaker],
+  );
 
   useEffect(() => {
     const onHide = () => {
@@ -74,6 +89,7 @@ export function Game({ room, visit, games, onFinish, onLeave }: Props) {
 
   const rematch = () => {
     stats.current = newStats(room.now());
+    speaker.hush();
     room.send({ type: 'rematch' });
   };
 
@@ -119,6 +135,8 @@ export function Game({ room, visit, games, onFinish, onLeave }: Props) {
                 understood,
                 screen: { width: innerWidth, height: innerHeight },
                 userAgent: navigator.userAgent,
+                sound,
+                vibration,
               },
               t,
             )

@@ -116,7 +116,7 @@ export class Phone {
       const found: string[] = [];
       const top = document.querySelector('dialog') ?? document.querySelector('main')!;
       const look = (letters: string) => {
-        for (const box of [document.documentElement, top, ...top.querySelectorAll('.board, .pick-cards, .rival-name, .seats b')]) {
+        for (const box of [document.documentElement, top, ...top.querySelectorAll('.board, .pick-cards, .rival-name, .seats b, .final-head')]) {
           if (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) {
             const name = `${box.tagName} ${box.className} ${box.textContent!.slice(0, 12)}`;
             found.push(`${letters}, ${name}: ${box.scrollWidth}×${box.scrollHeight} in ${box.clientWidth}×${box.clientHeight}`);
@@ -129,6 +129,10 @@ export class Phone {
           if (cut || !button.contains(hit)) {
             found.push(`${letters}, button "${button.textContent}" is ${cut ? 'cut off' : 'covered'}`);
           }
+          const words = document.createRange();
+          words.selectNodeContents(button);
+          const inside = words.getBoundingClientRect();
+          if (inside.width > right - left + 1) found.push(`${letters}, "${button.textContent}" is wider than its button`);
         }
       };
       look('usual letters');

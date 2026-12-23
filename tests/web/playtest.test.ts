@@ -57,6 +57,8 @@ const reportOf = (lang: Lang, change: Partial<Report> = {}) => {
       understood: 'tutorial',
       screen: { width: 390, height: 664 },
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15',
+      sound: true,
+      vibration: false,
       ...change,
     },
     TEXTS[lang],
@@ -88,13 +90,18 @@ describe('the text that testers send', () => {
   it.each(['th', 'en'] as const)('holds the numbers and answers, but nobody\'s name (%s)', (lang) => {
     const text = reportOf(lang);
     const t = TEXTS[lang];
-    expect(text.split('\n')).toHaveLength(7);
+    expect(text.split('\n')).toHaveLength(8);
     for (const part of ['0:47', '1:32', '390×664 iPhone', t.feedback.wantsMore.yes, t.feedback.understood.tutorial]) {
       expect(text).toContain(part);
     }
     expect(text).toContain(`${t.levels.easy} 2, ${t.levels.hard} 1`);
     for (const name of [...t.bots, 'Mozilla', '19_1']) expect(text).not.toContain(name);
     expect(text).not.toMatch(/undefined|null|NaN|\[object/);
+  });
+
+  it('says whether the game could be heard and felt', () => {
+    expect(reportOf('en')).toMatch(/Sound: on, vibration: off$/);
+    expect(reportOf('th', { sound: false, vibration: true })).toMatch(/เสียง: ปิด สั่น: เปิด$/);
   });
 
   it('leaves out the first mark after the first game, and says when the tutorial was skipped', () => {
@@ -111,6 +118,6 @@ describe('the text that testers send', () => {
       userAgent: 'something else',
     });
     expect(text).toContain('Another game: - / Rules made sense: -');
-    expect(text).toMatch(/390×664$/);
+    expect(text).toMatch(/390×664$/m);
   });
 });

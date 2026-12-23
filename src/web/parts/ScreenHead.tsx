@@ -1,4 +1,5 @@
 import { useLanguage } from '../text/index.ts';
+import { SoundButton } from './SoundButton.tsx';
 
 interface Props {
   title: string;
@@ -20,6 +21,7 @@ export function ScreenHead({ title, onBack, children }: Props) {
       )}
       <h1>{title}</h1>
       {children}
+      <SoundButton />
     </header>
   );
 }

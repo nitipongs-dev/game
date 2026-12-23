@@ -1,7 +1,9 @@
-import { CELLS, CENTRE, isLineClosed, isMarked, LINES, LINES_THROUGH } from '../../engine/index.ts';
+import { CELLS, CENTRE, isLineClosed, isMarked, LINES, LINES_THROUGH, withMark } from '../../engine/index.ts';
 import type { Card } from '../../engine/index.ts';
+import { canTick, useFeel } from '../feel.ts';
 import { useLanguage } from '../text/index.ts';
 import { BonusIcon } from './BonusIcon.tsx';
+import { Tick } from './Tick.tsx';
 
 /** Why a cell can be marked right now. */
 export type Way = 'exact' | 'shift' | 'wild';
@@ -22,6 +24,12 @@ const iconPlace = (line: number) =>
 
 export function CardFace({ card, ways, onMark, fresh = [] }: Props) {
   const { t } = useLanguage();
+  const { vibration } = useFeel();
+  const ticks = vibration && canTick();
+
+  /** Also true once the line is closed, so that a tick stays in place while the phone still handles its tap. */
+  const closesLine = (index: number) =>
+    LINES_THROUGH[index].some((line) => isLineClosed(withMark(card.marked, index), line));
 
   const cell = (index: number) => {
     const marked = isMarked(card.marked, index);
@@ -44,6 +52,7 @@ export function CardFace({ card, ways, onMark, fresh = [] }: Props) {
         onClick={() => onMark(index)}
       >
         {face}
+        {ticks && closesLine(index) && <Tick />}
       </button>
     );
   };

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CELLS } from '../../engine/index.ts';
 import type { Card } from '../../engine/index.ts';
+import { useShake } from '../hooks.ts';
 import { useLanguage } from '../text/index.ts';
 import type { Shout } from '../turn.ts';
 import { CardFace } from './CardFace.tsx';
@@ -24,6 +25,7 @@ interface Props {
 export function CardSlot({ card, label, ways, onMark, shout, beat }: Props) {
   const { t } = useLanguage();
   const [current, setCurrent] = useState(card);
+  const [first] = useState(card.id);
   const [leaving, setLeaving] = useState<Card | null>(null);
   if (card.id !== current.id) {
     setLeaving({ ...current, marked: 2 ** CELLS - 1 });
@@ -36,14 +38,18 @@ export function CardSlot({ card, label, ways, onMark, shout, beat }: Props) {
     return () => clearTimeout(timer);
   }, [leaving]);
 
+  const box = useShake<HTMLElement>(shout, beat);
+  // YO! is about the card that leaves, every other word about the one that is there.
+  const freshOn = (face: Card) => ((shout?.word === 'YO!') === (face === leaving) ? shout?.lines : []);
+
   return (
-    <section className="slot" aria-label={label}>
-      <div key={card.id} className="slot-card">
-        <CardFace card={card} ways={ways} onMark={onMark} fresh={leaving ? [] : shout?.lines} />
+    <section ref={box} className="slot" aria-label={label}>
+      <div key={card.id} className={`slot-card ${card.id === first ? '' : 'slot-next'}`}>
+        <CardFace card={card} ways={ways} onMark={onMark} fresh={freshOn(card)} />
       </div>
       {leaving && (
-        <div className="slot-leaving" aria-hidden="true">
-          <CardFace card={leaving} />
+        <div key={leaving.id} className="slot-leaving" aria-hidden="true">
+          <CardFace card={leaving} onMark={onMark} fresh={freshOn(leaving)} />
         </div>
       )}
       {shout && <ShoutPop key={beat} shout={shout} />}

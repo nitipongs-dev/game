@@ -10,6 +10,9 @@ const SIZES = [
   [430, 932],
 ] as const;
 
+/** The menu has one line more on an iPhone, about its silent mode. */
+const userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) AppleWebKit/605.1.15';
+
 const LEVELS = ['easy', 'normal', 'hard'] as const;
 const tableOf = (size: number) =>
   Array.from({ length: size - 1 }, (_, persona) => ({ kind: 'bot', level: LEVELS[persona % 3], persona }));
@@ -17,7 +20,7 @@ const tableOf = (size: number) =>
 for (const lang of ['th', 'en'] as const satisfies Lang[]) {
   for (const [width, height] of SIZES) {
     test.describe(`${width}×${height} ${lang}`, () => {
-      test.use({ lang, viewport: { width, height } });
+      test.use({ lang, viewport: { width, height }, userAgent });
 
       test('nothing has to be scrolled before the game', async ({ phone }) => {
         const { page, t } = phone;
@@ -77,6 +80,7 @@ for (const lang of ['th', 'en'] as const satisfies Lang[]) {
         await phone.open({ lang, learned: true, bots: tableOf(8) });
         await phone.startGame();
         await phone.tap(t.play.menu);
+        await expect(page.getByText(t.feel.silenced)).toBeVisible();
         await phone.expectToFit();
         await phone.tap(t.home.howTo);
         await phone.expectToFit();

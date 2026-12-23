@@ -6,7 +6,7 @@
 
 **ลองเล่น:** https://bingo-rush-yo.vercel.app
 
-**สถานะ:** Phase 2 จาก 5 เล่นกับ bot บนมือถือได้ครบเกม กำลังให้คนจริงลองเล่น โหมดออนไลน์จะมาใน Phase 3
+**สถานะ:** เล่นกับ bot บนมือถือได้ครบเกม พร้อมเสียงรถแข่ง การสั่น และภาพฉลอง (Phase 2 และ 4 จาก 5) กำลังให้คนจริงลองเล่น โหมดออนไลน์ (Phase 3) พักไว้ก่อน
 
 ## เอกสาร
 
@@ -29,4 +29,4 @@ npm run dev        # เปิดเกมใน browser
 npm run check      # ตรวจ type, test ทั้งหมด เทียบผลจำลองกับแผน และเล่นเกมจริงใน Chromium
 ```
 
-รันแยกได้ด้วย `npm run typecheck`, `npm test`, `npm run sim` และ `npm run e2e` (ครั้งแรกต้องติดตั้ง browser ด้วย `npx playwright install chromium`)
+รันแยกได้ด้วย `npm run typecheck`, `npm test`, `npm run sim` และ `npm run e2e` (ครั้งแรกต้องติดตั้ง browser ด้วย `npx playwright install chromium`) ส่วน `npm run sounds` บันทึกทุกเสียงของเกมเป็นไฟล์ WAV ไว้ฟัง

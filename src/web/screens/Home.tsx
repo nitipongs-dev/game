@@ -1,6 +1,7 @@
 import { Helmet } from '../parts/Helmet.tsx';
 import { LanguageSwitch } from '../parts/LanguageSwitch.tsx';
 import { Logo } from '../parts/Logo.tsx';
+import { SoundButton } from '../parts/SoundButton.tsx';
 import { useLanguage } from '../text/index.ts';
 
 const LINE_UP = [3, 1, 0, 2, 4];
@@ -12,6 +13,7 @@ export function Home({ onPlay, onHelp }: { onPlay: () => void; onHelp: () => voi
       <div className="home-top">
         <small>{t.home.version(__VERSION__)}</small>
         <LanguageSwitch />
+        <SoundButton />
       </div>
       <div className="home-title">
         <h1>

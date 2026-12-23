@@ -1,5 +1,7 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import type { LocalRoom } from '../room/adapters/local.ts';
+import type { Shout } from './turn.ts';
 
 /** The room's clock, read ten times per second while `running`. */
 export function useRoomClock(room: LocalRoom, running: boolean): number {
@@ -10,6 +12,23 @@ export function useRoomClock(room: LocalRoom, running: boolean): number {
     return () => clearInterval(timer);
   }, [room, running]);
   return now;
+}
+
+/** Shakes an element with every shout on it, much harder for a full card. `beat` changes with every shout. */
+export function useShake<T extends HTMLElement>(shout: Shout | undefined, beat: number): RefObject<T | null> {
+  const box = useRef<T>(null);
+  const shake = useEffectEvent(() => {
+    if (!shout || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const { pixels, swings, duration } =
+      shout.word === 'YO!' ? { pixels: 8, swings: 9, duration: 560 } : { pixels: 3, swings: 5, duration: 300 };
+    const frames = Array.from({ length: swings + 1 }, (_, swing) => {
+      const left = pixels * (1 - swing / swings) * (swing % 2 === 0 ? 1 : -1);
+      return { transform: `translate(${left}px, ${left / 3}px) rotate(${left / 4}deg)` };
+    });
+    box.current!.animate([{ transform: 'none' }, ...frames], duration);
+  });
+  useEffect(() => shake(), [beat]);
+  return box;
 }
 
 const IN_APP = 'in-app';

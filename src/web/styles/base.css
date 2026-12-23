@@ -244,6 +244,58 @@ button:disabled {
   stroke-linejoin: round;
 }
 
+.sound-button .icon-solid,
+.feel-switches .icon-solid {
+  fill: currentColor;
+}
+
+.sound-button svg {
+  stroke-width: 2.6;
+}
+
+/* Two switches side by side. What is off looks switched off. */
+.feel-switches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.feel-switches button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+}
+
+.feel-switches button[aria-checked='false'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.feel-switches svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.feel-switches p {
+  grid-column: 1 / 3;
+  font-size: 14px;
+  line-height: 1.35;
+  text-align: center;
+}
+
 .text-button {
   min-width: 44px;
   min-height: 44px;
@@ -263,7 +315,7 @@ button:disabled {
 
 .switch button,
 .choice button {
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 44px;
   min-height: 40px;
   padding: 0 8px;
@@ -326,9 +378,11 @@ button:disabled {
   width: 40px;
   height: 40px;
   overflow: visible;
-  --shell: #2f66f5;
 }
 
+.colour-0 {
+  --shell: #2f66f5;
+}
 .colour-1 {
   --shell: #f0692a;
 }

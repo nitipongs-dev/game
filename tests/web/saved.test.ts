@@ -28,8 +28,16 @@ describe('what the phone remembers', () => {
   });
 
   it('brings back what was saved', () => {
-    const saved = { lang: 'th', bots: [{ kind: 'bot', level: 'hard', persona: 6 }], learned: true, games: 12 };
+    const bots = [{ kind: 'bot', level: 'hard', persona: 6 }];
+    const saved = { lang: 'th', bots, learned: true, games: 12, sound: false, vibration: false };
     expect(loadFrom(JSON.stringify(saved))).toEqual(saved);
+  });
+
+  it('switches sound and vibration on until the player says otherwise', () => {
+    expect(newcomer).toMatchObject({ sound: true, vibration: true });
+    // Saved by a version that had neither.
+    expect(loadFrom('{"lang":"th","learned":true,"games":3}')).toMatchObject({ games: 3, sound: true, vibration: true });
+    expect(loadFrom('{"sound":false}')).toMatchObject({ sound: false, vibration: true });
   });
 
   it.each([
@@ -40,7 +48,7 @@ describe('what the phone remembers', () => {
     ['a bot that does not exist', '{"bots":[{"kind":"bot","level":"easy","persona":7}]}'],
     ['an unknown level', '{"bots":[{"kind":"bot","level":"expert","persona":1}]}'],
     ['an empty seat', '{"bots":[null]}'],
-    ['odd values everywhere', '{"lang":"xx","learned":"yes","games":"many","bots":7}'],
+    ['odd values everywhere', '{"lang":"xx","learned":"yes","games":"many","bots":7,"sound":"loud","vibration":0}'],
   ])('falls back to a fresh start when it finds %s', (_, stored) => {
     expect(loadFrom(stored)).toEqual(newcomer);
   });

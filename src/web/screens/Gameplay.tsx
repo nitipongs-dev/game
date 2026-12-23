@@ -1,6 +1,9 @@
+import { useEffect, useEffectEvent } from 'react';
 import { CONFIG, TIMERS } from '../../engine/index.ts';
 import type { LocalRoom } from '../../room/adapters/local.ts';
 import type { RoomView } from '../../room/core.ts';
+import { HURRY } from '../cues.ts';
+import { useFeel } from '../feel.ts';
 import { useRoomClock } from '../hooks.ts';
 import { BagStrip } from '../parts/BagStrip.tsx';
 import type { Way } from '../parts/CardFace.tsx';
@@ -8,6 +11,7 @@ import { CardSlot } from '../parts/CardSlot.tsx';
 import { NumberBall, StartLights } from '../parts/NumberBall.tsx';
 import { RivalStrip } from '../parts/RivalStrip.tsx';
 import { SidePanel } from '../parts/SidePanel.tsx';
+import { SpeedLines } from '../parts/SpeedLines.tsx';
 import { formatPoints, useLanguage } from '../text/index.ts';
 import type { Text } from '../text/index.ts';
 import type { Turn } from '../turn.ts';
@@ -38,6 +42,12 @@ export function Gameplay({ room, view, turn, onMenu, onScores }: Props) {
   const left = Math.max(0, (view.deadline - useRoomClock(room, true)) / 1000);
   const moving = stage === 'mark' && status !== 'done';
   const mine = view.standings.find(({ seat }) => seat === view.seat)!;
+  const combo = Math.max(0, ...turn.shouts.map((shout) => shout.combo));
+
+  const { speaker } = useFeel();
+  const rev = useEffectEvent(() => speaker.play({ name: 'hurry', left }));
+  const hurry = moving && left <= HURRY;
+  useEffect(() => (hurry ? rev() : undefined), [hurry]);
 
   const waysOf = (slot: number): Map<number, Way> =>
     new Map(
@@ -93,6 +103,7 @@ export function Gameplay({ room, view, turn, onMenu, onScores }: Props) {
           ))}
           <SidePanel view={view} onPass={() => room.send({ type: 'pass', draw })} />
         </div>
+        {combo > 1 && <SpeedLines key={turn.beat} combo={combo} />}
       </div>
     </main>
   );

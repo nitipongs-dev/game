@@ -11,6 +11,8 @@ export interface Saved {
   learned: boolean;
   /** Finished games. */
   games: number;
+  sound: boolean;
+  vibration: boolean;
 }
 
 const KEY = 'game';
@@ -25,6 +27,8 @@ const newcomer = (): Saved => ({
   bots: [0, 1, 2].map((persona) => ({ kind: 'bot', level: 'easy', persona })),
   learned: false,
   games: 0,
+  sound: true,
+  vibration: true,
 });
 
 /** Reads the saved settings. Anything missing or damaged falls back to what a newcomer gets. */
@@ -38,6 +42,8 @@ export function load(): Saved {
     }
     saved.learned = found.learned === true;
     if (Number.isInteger(found.games)) saved.games = found.games!;
+    saved.sound = found.sound !== false;
+    saved.vibration = found.vibration !== false;
   } catch {
     // Private mode, or something else wrote to the storage. The game works without it.
   }

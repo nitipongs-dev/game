@@ -1,29 +1,36 @@
 import { useState } from 'react';
 import { boardFor } from '../../engine/index.ts';
+import { moveCue } from '../cues.ts';
+import { useFeel } from '../feel.ts';
+import { useShake } from '../hooks.ts';
 import { startLesson, STEPS, tapCell, toStep } from '../lesson.ts';
 import { CardFace } from '../parts/CardFace.tsx';
 import type { Way } from '../parts/CardFace.tsx';
 import { NumberBall } from '../parts/NumberBall.tsx';
 import { ScreenHead } from '../parts/ScreenHead.tsx';
 import { ShoutPop } from '../parts/ShoutPop.tsx';
+import { SpeedLines } from '../parts/SpeedLines.tsx';
 import { useLanguage } from '../text/index.ts';
 import { NEW_TURN, nextTurn } from '../turn.ts';
 
 /** Four taps on real cards, one idea at a time, and a last page with the shape of a game. */
 export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
   const { t } = useLanguage();
+  const { give } = useFeel();
   const [index, setIndex] = useState(0);
   const [lesson, setLesson] = useState(startLesson);
   const [turn, setTurn] = useState(NEW_TURN);
   const { options, status, current } = boardFor(lesson.state, 0);
   const step = STEPS.at(index);
   const [shout] = turn.shouts;
+  const box = useShake<HTMLDivElement>(shout, turn.beat);
 
   const tap = (cell: number) => {
     const result = tapCell(lesson, cell);
     if (!result) return;
     setLesson(result.lesson);
     setTurn(nextTurn(turn, result.events, 0, 0));
+    give(moveCue(result.events, 0));
   };
 
   const next = () => {
@@ -79,10 +86,11 @@ export function Tutorial({ onDone }: { onDone: (skipped: boolean) => void }) {
       {head}
       <div className="tutorial-table">
         <NumberBall key={step} number={current!} left={null} full={1} />
-        <div className="tutorial-card" key={lesson.card.id}>
+        <div ref={box} className="tutorial-card" key={lesson.card.id}>
           <CardFace card={lesson.card} ways={ways} onMark={tap} fresh={shout?.lines} />
           {shout && <ShoutPop key={turn.beat} shout={shout} />}
         </div>
+        {shout && shout.combo > 1 && <SpeedLines key={turn.beat} combo={shout.combo} />}
       </div>
       <div className="tutorial-words" aria-live="polite">
         <h2>{words.title}</h2>

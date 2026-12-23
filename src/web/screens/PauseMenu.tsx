@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LanguageSwitch } from '../parts/LanguageSwitch.tsx';
 import { Sheet } from '../parts/Sheet.tsx';
+import { FeelSwitches } from '../parts/SoundButton.tsx';
 import { useLanguage } from '../text/index.ts';
 
 interface Props {
@@ -24,6 +25,7 @@ export function PauseMenu({ onResume, onHelp, onLeave }: Props) {
         <button type="button" className="button" onClick={() => (sure ? onLeave() : setSure(true))}>
           {sure ? t.menu.sure : t.menu.leave}
         </button>
+        <FeelSwitches />
         <LanguageSwitch />
       </div>
     </Sheet>

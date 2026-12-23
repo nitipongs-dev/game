@@ -106,9 +106,12 @@ export interface Report {
   understood: Understood | null;
   screen: { width: number; height: number };
   userAgent: string;
+  sound: boolean;
+  vibration: boolean;
 }
 
-export function reportText({ view, stats, visit, game, wantsMore, understood, screen, userAgent }: Report, t: Text): string {
+export function reportText(report: Report, t: Text): string {
+  const { view, stats, visit, game, wantsMore, understood, screen, userAgent, sound, vibration } = report;
   const mine = view.standings.find(({ seat }) => seat === view.seat)!;
   const bots = (Object.keys(t.levels) as BotLevel[]).flatMap((level) => {
     const count = view.seats.filter((seat) => seat.kind === 'bot' && seat.level === level).length;
@@ -134,5 +137,6 @@ export function reportText({ view, stats, visit, game, wantsMore, understood, sc
       understood ? t.feedback.understood[understood] : '-',
     ),
     t.report.device(`${screen.width}×${screen.height}`, phone).trim(),
+    t.report.feel(sound, vibration),
   ].join('\n');
 }

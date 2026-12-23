@@ -1,3 +1,4 @@
+import { HURRY } from '../cues.ts';
 import { useLanguage } from '../text/index.ts';
 
 interface Props {
@@ -13,7 +14,7 @@ export function NumberBall({ number, left, full }: Props) {
   const { t } = useLanguage();
   const share = Math.min(1, (left ?? 0) / full);
   return (
-    <div className={`ball ${left !== null && left <= 4 ? 'ball-hurry' : ''}`}>
+    <div className={`ball ${left !== null && left <= HURRY ? 'ball-hurry' : ''}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <circle className="ball-track" cx="50" cy="50" r="45" />
         <circle className="ball-time" cx="50" cy="50" r="45" pathLength="1" strokeDasharray={`${share} 1`} />

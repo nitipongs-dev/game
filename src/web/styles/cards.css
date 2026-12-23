@@ -38,6 +38,24 @@ button.cell::before {
   inset: -3.5px;
 }
 
+/* Lies over the whole button to catch the finger. See Tick.tsx. */
+.tick {
+  position: absolute;
+  inset: -3.5px;
+}
+
+.tick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  visibility: hidden;
+}
+
+.cell:disabled .tick {
+  pointer-events: none;
+}
+
 /* Marked: a cross in the colour of the card, with the number still readable behind it. */
 .cell-marked {
   background: var(--tone);
@@ -121,6 +139,7 @@ button.cell::before {
 
 /* A word that pops up over a card. It never catches a tap. */
 .shout {
+  --word: calc(26px * (0.92 + 0.08 * var(--combo)));
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -137,7 +156,8 @@ button.cell::before {
   padding: 0 12px;
   border: 3px solid var(--ink);
   border-radius: 10px;
-  font: 600 26px/1.35 var(--head);
+  font: 600 var(--word) / 1.35 var(--head);
+  white-space: nowrap;
   transform: skewX(-8deg);
 }
 
@@ -169,6 +189,51 @@ button.cell::before {
 
 .shout-yo i {
   color: var(--red);
+}
+
+/* Lines that shoot past behind the card with the word, and in front of the others. */
+.slot:has(.shout),
+.tutorial-card:has(.shout) {
+  z-index: 2;
+}
+
+.speed {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.speed i {
+  position: absolute;
+  right: 0;
+  width: 62%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--purple);
+  opacity: 0;
+}
+
+.speed i:nth-child(3n) {
+  height: 7px;
+  background: var(--red);
+}
+
+.speed i:nth-child(3n + 1) {
+  width: 40%;
+  background: #fff;
+}
+
+@keyframes whoosh {
+  0% {
+    opacity: 1;
+    transform: translateX(105%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-280%);
+  }
 }
 
 @keyframes shout {
@@ -216,6 +281,10 @@ button.cell::before {
 
   .cell.cell-flash {
     animation: flash 0.7s ease-out;
+  }
+
+  .speed i {
+    animation: whoosh 0.42s var(--late) linear;
   }
 
   .line-near .icon {

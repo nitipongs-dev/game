@@ -62,6 +62,16 @@ export const th = {
     canShift: 'กาได้ ใช้ ±1',
   },
 
+  feel: {
+    sound: 'เสียง',
+    vibration: 'สั่น',
+    on: 'เปิด',
+    off: 'ปิด',
+    mute: 'ปิดเสียง',
+    unmute: 'เปิดเสียง',
+    silenced: 'ไม่ได้ยินเสียง? ปิดโหมดเงียบของ iPhone ก่อน',
+  },
+
   hint: {
     countdown: 'นี่คือการ์ดของคุณ เลขแรกกำลังมา',
     exact: (number: number) => `แตะเลข ${number} ได้ 1 ช่อง`,
@@ -135,6 +145,7 @@ export const th = {
       `ต่อเลข: ปกติ ${median} วิ ช้าสุด 10% เกิน ${slow} วิ หมดเวลา ${timeUps} ข้าม ${passes}`,
     answers: (more: string, when: string) => `อยากเล่นอีก: ${more} / เข้าใจกติกา: ${when}`,
     device: (size: string, phone: string) => `จอ: ${size} ${phone}`,
+    feel: (sound: boolean, vibration: boolean) => `เสียง: ${sound ? 'เปิด' : 'ปิด'} สั่น: ${vibration ? 'เปิด' : 'ปิด'}`,
   },
 
   tutorial: {
