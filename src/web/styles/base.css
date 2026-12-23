@@ -1,0 +1,408 @@
+/* Colours carry meaning on the table: yellow is the drawn number, orange the ±1, purple the Wild, green the Gem. */
+:root {
+  --sun: #ffcb30;
+  --sun-deep: #f7b714;
+  --red: #d9381e;
+  --red-deep: #a82510;
+  --purple: #6b3fd4;
+  --purple-soft: #ece5fb;
+  --green: #0b8278;
+  --green-soft: #dcf1ec;
+  --orange: #ff9a2e;
+  --ink: #20223a;
+  --ink-soft: #585c78;
+  --paper: #fffdf7;
+  --cream: #fff2d2;
+  --cell: #f1ede2;
+
+  --head: 'Mitr', ui-rounded, system-ui, sans-serif;
+  --body: 'IBM Plex Sans Thai Looped', system-ui, sans-serif;
+
+  /* The phone-sized column that the whole game lives in, also on a desktop. */
+  --w: min(100vw, 480px);
+  --h: 100vh;
+
+  color-scheme: light;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --h: 100dvh;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--sun);
+  color: var(--ink);
+  font: 500 16px/1.45 var(--body);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+pre {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3,
+b,
+strong,
+button,
+dt,
+.time {
+  font-family: var(--head);
+  font-weight: 600;
+}
+
+button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--purple);
+  outline-offset: 2px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* A screen fills the column from edge to edge. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, calc(var(--h) * 0.014), 14px);
+  width: var(--w);
+  height: var(--h);
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  background: var(--sun);
+}
+
+.screen-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.screen-head h1 {
+  flex: 1;
+  font-size: clamp(19px, calc(var(--w) * 0.058), 26px);
+  line-height: 1.25;
+}
+
+.screen-foot {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  text-align: center;
+}
+
+.time {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 20px;
+}
+
+/* Buttons lean forward, as everything here is in a hurry. The words stay upright. */
+.button {
+  position: relative;
+  isolation: isolate;
+  min-height: 48px;
+  padding: 6px 20px 8px;
+  font-size: 18px;
+}
+
+.button::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 4px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 0 4px 0 var(--ink);
+  transform: skewX(-8deg);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.button:active:not(:disabled)::before {
+  box-shadow: 0 1px 0 var(--ink);
+}
+
+.button-main {
+  min-height: clamp(50px, calc(var(--h) * 0.095), 60px);
+  color: #fff;
+  font-size: 21px;
+}
+
+.button-main::before {
+  background: var(--red);
+}
+
+.button:disabled {
+  color: var(--ink-soft);
+}
+
+.button:disabled::before {
+  border-color: var(--ink-soft);
+  background: var(--cream);
+  box-shadow: none;
+}
+
+.button small {
+  margin-left: 6px;
+  font: 500 14px/1 var(--body);
+}
+
+.button-small {
+  min-height: 44px;
+  padding: 4px 10px 6px;
+  font-size: 16px;
+}
+
+.round-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.round-button svg,
+.seat-remove svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.switch,
+.choice {
+  display: flex;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.switch button,
+.choice button {
+  flex: 1;
+  min-width: 44px;
+  min-height: 40px;
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+.switch button[aria-pressed='true'],
+.choice button[aria-pressed='true'] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.sheet {
+  width: calc(var(--w) - 24px);
+  max-width: none;
+  max-height: calc(var(--h) - 20px);
+  padding: 10px 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+}
+
+.sheet::backdrop {
+  background: rgb(32 34 58 / 0.6);
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.sheet-head h2 {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.sheet-foot {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+
+.sheet-foot .button {
+  flex: 1;
+}
+
+.sheet-list {
+  display: grid;
+  gap: 12px;
+}
+
+/* Helmets are the players' faces. */
+.helmet {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  --shell: #2f66f5;
+}
+
+.colour-1 {
+  --shell: #f0692a;
+}
+.colour-2 {
+  --shell: #2aa35a;
+}
+.colour-3 {
+  --shell: #a043dc;
+}
+.colour-4 {
+  --shell: #e64a92;
+}
+.colour-5 {
+  --shell: #16a9c4;
+}
+.colour-6 {
+  --shell: #96603a;
+}
+.colour-7 {
+  --shell: #6d7590;
+}
+
+.helmet-shell {
+  fill: var(--shell);
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.helmet-stripe {
+  fill: rgb(255 255 255 / 0.75);
+}
+
+.helmet-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.helmet-visor {
+  fill: #dff4ff;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.helmet-eye {
+  fill: var(--ink);
+}
+
+.rotate {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .rotate {
+    position: fixed;
+    z-index: 9;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--sun);
+    font: 600 22px/1.4 var(--head);
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    transition: none !important;
+  }
+}

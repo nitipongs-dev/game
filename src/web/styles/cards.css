@@ -1,0 +1,242 @@
+/*
+ * `--size` is the side of a cell and `--mark` the side of a line icon. Whoever shows a card sets both.
+ * A card is square: three cells, one icon and 18px of borders, padding and gaps.
+ */
+.card {
+  --tone: var(--purple);
+  --tone-soft: var(--purple-soft);
+  display: grid;
+  grid-template: repeat(3, var(--size)) var(--mark) / repeat(3, var(--size)) var(--mark);
+  gap: 3px;
+  width: max-content;
+  padding: 3px 0 0 3px;
+  border: 3px solid var(--ink);
+  border-radius: 14px;
+  background: var(--tone-soft);
+}
+
+.card-treasure {
+  --tone: var(--green);
+  --tone-soft: var(--green-soft);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 calc(var(--size) * 0.56) / 1 var(--head);
+}
+
+/* The gaps between the cells take taps too. */
+button.cell::before {
+  content: '';
+  position: absolute;
+  inset: -3.5px;
+}
+
+/* Marked: a cross in the colour of the card, with the number still readable behind it. */
+.cell-marked {
+  background: var(--tone);
+  color: rgb(255 255 255 / 0.35);
+}
+
+.cell-marked::after {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  background:
+    linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%);
+}
+
+.cell-marked:has(.cell-free)::after {
+  content: none;
+}
+
+.cell-free {
+  color: #fff;
+  font-size: calc(var(--size) * 0.3);
+}
+
+/* The three ways to mark a cell look like what pays for them: the number, a ±1 or a Wild. */
+.cell-exact {
+  border-color: var(--ink);
+  background: var(--sun);
+}
+
+.cell-shift {
+  border: 3px dashed #b85a00;
+  background: #ffe6c8;
+}
+
+.cell-wild {
+  border: 3px solid var(--purple);
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #cdbbf5;
+}
+
+.line-icon {
+  display: grid;
+  place-items: center;
+}
+
+.icon {
+  width: 100%;
+  height: 100%;
+  --fill: var(--ink-soft);
+}
+
+.icon-wild {
+  --fill: var(--purple);
+}
+.icon-shift {
+  --fill: var(--orange);
+  --line: var(--ink);
+}
+.icon-gem {
+  --fill: var(--green);
+}
+.icon-closed {
+  --line: var(--tone);
+}
+
+.icon-fill {
+  fill: var(--fill);
+}
+
+.icon-none .icon-fill {
+  opacity: 0.4;
+}
+
+.icon-stroke {
+  fill: none;
+  stroke: var(--line, #fff);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A word that pops up over a card. It never catches a tap. */
+.shout {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: shout 1s ease-out;
+}
+
+.shout b,
+.shout span {
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  font: 600 26px/1.35 var(--head);
+  transform: skewX(-8deg);
+}
+
+.shout b {
+  background: var(--red);
+  color: #fff;
+}
+
+.shout i {
+  margin-left: 6px;
+  color: var(--sun);
+  font-style: normal;
+}
+
+.shout span {
+  margin-top: -3px;
+  background: var(--paper);
+  font-size: 20px;
+}
+
+.shout-rush b {
+  background: var(--purple);
+}
+
+.shout-yo b {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.shout-yo i {
+  color: var(--red);
+}
+
+@keyframes shout {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) rotate(-6deg);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.12) rotate(-3deg);
+  }
+  30%,
+  75% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) rotate(-3deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shout {
+    animation: shout-still 1s steps(1) !important;
+  }
+}
+
+@keyframes shout-still {
+  0%,
+  99% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell-exact,
+  .cell-wild {
+    animation: beckon 1.1s ease-in-out infinite;
+  }
+
+  .cell-marked:not(:has(.cell-free)) {
+    animation: stamp 0.22s ease-out;
+  }
+
+  .cell.cell-flash {
+    animation: flash 0.7s ease-out;
+  }
+
+  .line-near .icon {
+    animation: beckon 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes beckon {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes stamp {
+  0% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes flash {
+  0% {
+    background: #fff;
+  }
+}
