@@ -27,5 +27,7 @@ export default defineConfig({
     hasTouch: true,
     // Cells that can be marked pulse. A test would wait forever for them to hold still.
     contextOptions: { reducedMotion: 'reduce' },
+    // Desktop Linux may round letters to whole pixels. Phones do not.
+    launchOptions: { args: ['--font-render-hinting=none'] },
   },
 });

@@ -107,23 +107,36 @@ export class Phone {
     }
   }
 
-  /** Fails when anything on the screen has to be scrolled, is cut off, or sits under something else. */
+  /**
+   * Fails when anything on the screen has to be scrolled, is cut off, or sits under something else.
+   * It looks twice, the second time with wider letters, because no two phones draw text equally wide.
+   */
   async expectToFit(): Promise<void> {
     const problems = await this.page.evaluate(() => {
       const found: string[] = [];
       const top = document.querySelector('dialog') ?? document.querySelector('main')!;
-      for (const box of [document.documentElement, top, ...top.querySelectorAll('.board, .pick-cards, .rival-name, .seats b')]) {
-        if (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) {
-          const name = `${box.tagName} ${box.className} ${box.textContent!.slice(0, 12)}`;
-          found.push(`${name}: ${box.scrollWidth}×${box.scrollHeight} in ${box.clientWidth}×${box.clientHeight}`);
+      const look = (letters: string) => {
+        for (const box of [document.documentElement, top, ...top.querySelectorAll('.board, .pick-cards, .rival-name, .seats b')]) {
+          if (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) {
+            const name = `${box.tagName} ${box.className} ${box.textContent!.slice(0, 12)}`;
+            found.push(`${letters}, ${name}: ${box.scrollWidth}×${box.scrollHeight} in ${box.clientWidth}×${box.clientHeight}`);
+          }
         }
-      }
-      for (const button of top.querySelectorAll<HTMLElement>('button:not(:disabled)')) {
-        const { left, top: y, right, bottom } = button.getBoundingClientRect();
-        const hit = document.elementFromPoint((left + right) / 2, (y + bottom) / 2);
-        const cut = left < 0 || y < 0 || right > innerWidth || bottom > innerHeight;
-        if (cut || !button.contains(hit)) found.push(`button "${button.textContent}" is ${cut ? 'cut off' : 'covered'}`);
-      }
+        for (const button of top.querySelectorAll<HTMLElement>('button:not(:disabled)')) {
+          const { left, top: y, right, bottom } = button.getBoundingClientRect();
+          const hit = document.elementFromPoint((left + right) / 2, (y + bottom) / 2);
+          const cut = left < 0 || y < 0 || right > innerWidth || bottom > innerHeight;
+          if (cut || !button.contains(hit)) {
+            found.push(`${letters}, button "${button.textContent}" is ${cut ? 'cut off' : 'covered'}`);
+          }
+        }
+      };
+      look('usual letters');
+      const wider = new CSSStyleSheet();
+      wider.replaceSync('* { letter-spacing: 0.02em !important }');
+      document.adoptedStyleSheets = [wider];
+      look('wide letters');
+      document.adoptedStyleSheets = [];
       return found;
     });
     expect(problems).toEqual([]);

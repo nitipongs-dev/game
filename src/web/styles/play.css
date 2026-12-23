@@ -266,8 +266,8 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 1px 3px;
-  border-radius: 7px;
+  padding: 1px;
+  border-radius: 5px;
 }
 
 .bag b {
@@ -292,8 +292,10 @@
   text-decoration: line-through;
 }
 
+/* The shadow makes the mark wider without taking room from the neighbours. */
 .bag-now {
   background: var(--sun);
+  box-shadow: 0 0 0 2px var(--sun);
 }
 
 .hint {
