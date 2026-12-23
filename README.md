@@ -4,7 +4,9 @@
 
 *A free mobile party game for 2 to 8 players. Everyone gets the same number at the same moment, on different cards. No real money, prizes or ads.*
 
-**สถานะ:** Phase 1 จาก 5 กติกา คะแนน bot และตัวจำลองใช้งานได้แล้ว ยังไม่มีหน้าจอให้เล่น
+**ลองเล่น:** https://bingo-rush-yo.vercel.app
+
+**สถานะ:** Phase 2 จาก 5 เล่นกับ bot บนมือถือได้ครบเกม กำลังให้คนจริงลองเล่น โหมดออนไลน์จะมาใน Phase 3
 
 ## เอกสาร
 
@@ -14,6 +16,7 @@
 | [docs/GDD.md](docs/GDD.md) | แนวคิดเกม ระบบคะแนน หน้าจอ และขอบเขต MVP |
 | [docs/BALANCE.md](docs/BALANCE.md) | ผลจำลอง 2, 4 และ 8 คน |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | โครงสร้างระบบและการเลือก Technology Stack |
+| [docs/PLAYTEST.md](docs/PLAYTEST.md) | วิธีให้คนจริงลองเล่น และวิธีอ่านผล |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | แผน 5 Phase และเกณฑ์ผ่านของแต่ละ Phase |
 
 ## รันบนเครื่อง
@@ -22,7 +25,8 @@
 
 ```
 npm ci
-npm run check      # ตรวจ type, test ทั้งหมด และเทียบผลจำลองกับแผน
+npm run dev        # เปิดเกมใน browser
+npm run check      # ตรวจ type, test ทั้งหมด เทียบผลจำลองกับแผน และเล่นเกมจริงใน Chromium
 ```
 
-รันแยกได้ด้วย `npm run typecheck`, `npm test` และ `npm run sim`
+รันแยกได้ด้วย `npm run typecheck`, `npm test`, `npm run sim` และ `npm run e2e` (ครั้งแรกต้องติดตั้ง browser ด้วย `npx playwright install chromium`)

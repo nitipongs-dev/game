@@ -53,7 +53,7 @@ Special cases:
 - **You can hold three ±1 at most.**
 - **Time runs out:** the game marks a good cell without spending a ±1 and uses any waiting Wild. If that is impossible, it passes for you.
 
-There is a 10-second break between rounds. Your cards and ±1 stay with you.
+There is a break of up to 10 seconds between rounds. Your cards and ±1 stay with you.
 
 ## Points
 

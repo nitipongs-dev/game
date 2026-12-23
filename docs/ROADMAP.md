@@ -2,8 +2,8 @@
 
 | Phase | สิ่งที่ได้ | สถานะ |
 |---|---|---|
-| 1. Game Design & Rule Validation | กติกา คะแนน bot และตัวจำลอง | เสร็จ รอตรวจ |
-| 2. Playable Prototype with AI Bots | เล่น Solo บนมือถือได้ครบเกม | ยังไม่เริ่ม |
+| 1. Game Design & Rule Validation | กติกา คะแนน bot และตัวจำลอง | เสร็จ |
+| 2. Playable Prototype with AI Bots | เล่น Solo บนมือถือได้ครบเกม | สร้างเสร็จ รอผล [playtest](PLAYTEST.md) |
 | 3. Online Multiplayer 2–8 Players | สร้างห้องและเล่นออนไลน์ | ยังไม่เริ่ม |
 | 4. Scoreboard, Animation & Sound Effects | ภาพ เสียง รางวัล และตารางคะแนนเต็ม | ยังไม่เริ่ม |
 | 5. Game Balancing, Testing & Deployment | เปิดใช้งานจริง | ยังไม่เริ่ม |
