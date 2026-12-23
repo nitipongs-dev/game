@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CONFIG, TIMERS } from '../../src/engine/index.ts';
 import { LocalRoom } from '../../src/room/adapters/local.ts';
 import { newStats, reportText, track } from '../../src/web/playtest.ts';
 import type { Report } from '../../src/web/playtest.ts';
@@ -69,7 +70,11 @@ describe('the numbers of a game', () => {
     for (const time of stats.thinking) expect(time).toBeGreaterThanOrEqual(THINKING);
     for (const time of stats.thinking) expect(time).toBeLessThanOrEqual(THINKING + 100);
     expect(stats.timeUps).toBe(0);
-    expect(stats.end! - stats.start).toBeGreaterThan(4 * 60_000);
+    // Every game is another one, so this only counts what no game can do without.
+    const between = TIMERS.gameStart + (CONFIG.rounds - 1) * TIMERS.roundBreak;
+    const shortest = between * 1000 + answered.length * (THINKING + TIMERS.celebrate.plain * 1000);
+    expect(stats.end! - stats.start).toBeGreaterThanOrEqual(shortest);
+    expect(stats.end! - stats.start).toBeLessThan(shortest + 60_000);
   });
 
   it('counts a time-out as such and not as an answer', () => {
