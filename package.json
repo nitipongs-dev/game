@@ -1,0 +1,24 @@
+{
+  "name": "bingo-rush-yo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A free mobile party game for 2-8 players: same number, same moment, different cards.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sim": "node tools/sim.ts",
+    "check": "npm run typecheck && npm test && npm run sim -- --check"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "fast-check": "^5.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "4.1"
+  }
+}
