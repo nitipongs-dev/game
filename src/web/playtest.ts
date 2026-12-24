@@ -107,17 +107,21 @@ export interface Report {
   screen: { width: number; height: number };
   userAgent: string;
   sound: boolean;
+  /** Sounds that the phone was given. If the player heard none of them, the phone is what to look at. */
+  played: number;
   vibration: boolean;
 }
 
 export function reportText(report: Report, t: Text): string {
-  const { view, stats, visit, game, wantsMore, understood, screen, userAgent, sound, vibration } = report;
+  const { view, stats, visit, game, wantsMore, understood, screen, userAgent, sound, played, vibration } = report;
   const mine = view.standings.find(({ seat }) => seat === view.seat)!;
   const bots = (Object.keys(t.levels) as BotLevel[]).flatMap((level) => {
     const count = view.seats.filter((seat) => seat.kind === 'bot' && seat.level === level).length;
     return count > 0 ? [`${t.levels[level]} ${count}`] : [];
   });
   const phone = /iPhone|iPad/.exec(userAgent)?.[0] ?? (userAgent.includes('Android') ? 'Android' : '');
+  // LINE opens links in a window of its own, which is not quite Safari or Chrome.
+  const inLine = userAgent.includes(' Line/') ? ' (LINE)' : '';
   const times = [t.report.length(minutes((stats.end ?? stats.shown) - stats.start))];
   if (visit.tutorial) times.push(t.report.tutorial(minutes(visit.tutorial.time), visit.tutorial.skipped));
   if (visit.firstMark !== null && game === 1) times.push(t.report.firstMark(minutes(visit.firstMark)));
@@ -136,7 +140,7 @@ export function reportText(report: Report, t: Text): string {
       wantsMore ? t.feedback.wantsMore[wantsMore] : '-',
       understood ? t.feedback.understood[understood] : '-',
     ),
-    t.report.device(`${screen.width}×${screen.height}`, phone).trim(),
-    t.report.feel(sound, vibration),
+    t.report.device(`${screen.width}×${screen.height}`, phone + inLine).trim(),
+    t.report.feel(sound, played, vibration),
   ].join('\n');
 }

@@ -26,6 +26,3 @@ export const useFeel = (): Feel => use(FeelContext);
  * So on an iPhone the cells that close a line carry a hidden one: see `Tick`.
  */
 export const canTick = (): boolean => 'switch' in HTMLInputElement.prototype && !('vibrate' in navigator);
-
-/** An iPhone in silent mode plays no game sounds, and nothing on the screen would tell why. */
-export const canBeSilenced = (): boolean => /iPhone/.test(navigator.userAgent);

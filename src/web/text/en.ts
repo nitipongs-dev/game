@@ -21,6 +21,14 @@ export const en: Text = {
     version: (version) => `Test version ${version}`,
   },
 
+  sound: {
+    title: 'Play with sound?',
+    why: 'You will hear race cars, even in silent mode. Music from other apps may stop.',
+    on: 'Play with sound',
+    off: 'Play in silence',
+    check: 'With sound, a car takes off right away. If you hear nothing, turn up the volume. The speaker button changes it any time.',
+  },
+
   table: {
     title: 'Who is at the table?',
     add: 'Add a bot',
@@ -66,7 +74,7 @@ export const en: Text = {
     off: 'off',
     mute: 'Turn the sound off',
     unmute: 'Turn the sound on',
-    silenced: 'No sound? Turn off silent mode on your iPhone.',
+    unheard: 'No sound? Turn up the volume, turn off silent mode, and check for connected earphones.',
   },
 
   hint: {
@@ -141,7 +149,8 @@ export const en: Text = {
       `Per number: usually ${median}s, slowest 10% over ${slow}s, ${timeUps} time-outs, ${passes} passes`,
     answers: (more, when) => `Another game: ${more} / Rules made sense: ${when}`,
     device: (size, phone) => `Screen: ${size} ${phone}`,
-    feel: (sound, vibration) => `Sound: ${sound ? 'on' : 'off'}, vibration: ${vibration ? 'on' : 'off'}`,
+    feel: (sound, played, vibration) =>
+      `Sound: ${sound ? 'on' : 'off'} (${played} played), vibration: ${vibration ? 'on' : 'off'}`,
   },
 
   tutorial: {

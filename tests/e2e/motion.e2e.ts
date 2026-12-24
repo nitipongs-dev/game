@@ -63,7 +63,7 @@ test.describe('with motion', () => {
 
   test('every celebration moves, and the page never grows', async ({ phone }) => {
     const { page } = phone;
-    await phone.open({ learned: true });
+    await phone.open({ learned: true, asked: true });
     await phone.startGame();
     await playThrough(page, () => phone.skip(1), async (word) => {
       const names = await moving(page);
@@ -88,7 +88,7 @@ test.describe('with motion', () => {
 
 test('a phone that asks for less motion gets the words and the podium without it', async ({ phone }) => {
   const { page } = phone;
-  await phone.open({ learned: true });
+  await phone.open({ learned: true, asked: true });
   await phone.startGame();
   await playThrough(page, () => phone.skip(1), async () => {
     await expect(page.locator('.shout b')).toBeVisible();

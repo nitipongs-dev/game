@@ -11,6 +11,8 @@ export interface Saved {
   learned: boolean;
   /** Finished games. */
   games: number;
+  /** The player has said whether the game may be heard. Until then it keeps silent. */
+  asked: boolean;
   sound: boolean;
   vibration: boolean;
 }
@@ -27,6 +29,7 @@ const newcomer = (): Saved => ({
   bots: [0, 1, 2].map((persona) => ({ kind: 'bot', level: 'easy', persona })),
   learned: false,
   games: 0,
+  asked: false,
   sound: true,
   vibration: true,
 });
@@ -43,6 +46,8 @@ export function load(): Saved {
     saved.learned = found.learned === true;
     if (Number.isInteger(found.games)) saved.games = found.games!;
     saved.sound = found.sound !== false;
+    // Versions before 0.3.1 never asked, but whoever switched the sound off has answered.
+    saved.asked = found.asked === true || !saved.sound;
     saved.vibration = found.vibration !== false;
   } catch {
     // Private mode, or something else wrote to the storage. The game works without it.

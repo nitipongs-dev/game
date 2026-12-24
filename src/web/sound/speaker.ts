@@ -1,10 +1,27 @@
 import { limiter, perform } from './car.ts';
 import type { Sound } from './car.ts';
 
+declare global {
+  interface Navigator {
+    /** Only in Safari, and in the windows that other iPhone apps open for a link. */
+    audioSession?: { type: 'auto' | 'playback' };
+  }
+}
+
 const NOTHING = () => {};
+
+/**
+ * An iPhone takes the sounds of a page for background noise and drops them in silent mode. Playback is always
+ * heard, and stops the music of other apps. So this is only for players who said that they want to hear the game.
+ */
+function insist(on: boolean): void {
+  if (navigator.audioSession) navigator.audioSession.type = on ? 'playback' : 'auto';
+}
 
 /** The phone's loudspeaker. Phones allow sound only after a tap, so nothing is set up before the first one. */
 export class Speaker {
+  /** Sounds that the phone was given since the page was opened. */
+  played = 0;
   private ctx: AudioContext | null = null;
   private desk: AudioNode | null = null;
   /** Everything that plays now goes through here. */
@@ -27,8 +44,23 @@ export class Speaker {
   /** Whether the player wants to hear anything. */
   turn(on: boolean): void {
     this.wanted = on;
-    if (!on) this.cut();
+    if (!on) {
+      this.cut();
+      insist(false);
+    }
     this.settle();
+  }
+
+  /**
+   * Switches the sound on and lets a car answer, so that the player knows at once whether the phone can be heard.
+   * Works only during a tap. It is heard in a paused game too: the sounds that were frozen there ended when the
+   * switch went off, and the game plays nothing until it goes on.
+   */
+  start(): void {
+    this.wanted = true;
+    this.held = false;
+    this.wake();
+    this.ctx?.resume().then(() => this.play({ name: 'launch' }), NOTHING);
   }
 
   /** Freezes every sound where it is while the game is paused. */
@@ -49,6 +81,7 @@ export class Speaker {
     const level = new GainNode(ctx);
     level.connect(this.track);
     perform(sound, ctx, level, ctx.currentTime + 0.01);
+    this.played++;
     return () => level.gain.setTargetAtTime(0, ctx.currentTime, 0.015);
   }
 
@@ -70,9 +103,10 @@ export class Speaker {
 
   /** Opens the loudspeaker, or brings it back after a phone call. Works only during a tap. */
   private wake(): void {
-    if (this.wanted && !this.ctx && 'AudioContext' in window) {
-      this.ctx = new AudioContext();
-      this.desk = limiter(this.ctx);
+    if (this.wanted && 'AudioContext' in window) {
+      insist(true);
+      this.ctx ??= new AudioContext();
+      this.desk ??= limiter(this.ctx);
     }
     this.settle();
   }

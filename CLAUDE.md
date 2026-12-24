@@ -19,6 +19,7 @@ A mobile party game for 2 to 8 players, online or against bots. Rules: `docs/RUL
 - `src/room/core.ts` runs one table. It is told the time and never starts a timer, so that the phone and, from Phase 3, a server can host the same class.
 - `src/web/` is the site. The name of the game is only in `brand.ts`. Every word a player reads is in `text/`, in Thai and English, except names that are the same in both, such as BINGO!, Wild, Chain or Champion.
 - Sounds are made in `src/web/sound/car.ts`, not loaded from files. `src/web/cues.ts` decides which event is heard and felt: only the player's own, apart from the start, a new number and the end. A sound must end within the pause that `TIMERS.celebrate` leaves for it.
+- Nothing may be heard before the player has asked for sound, in `SoundQuestion.tsx` or with a switch, because that choice also overrides the silent mode of an iPhone.
 - Every screen has to fit without scrolling from 360×560 to 430×932, and cells are at least 44px. `tests/e2e/screens.e2e.ts` checks it.
 - `state.secret` (the seed and the numbers still in the bag) must never reach a player or a bot. `view.ts` lists every public field by hand.
 - When a rule changes, change `docs/RULES.th.md`, `docs/RULES.en.md` and `tests/engine/referee.ts` with it. The referee is a second implementation of the rules, so write its change from the rule text, not from the engine code.

@@ -10,9 +10,6 @@ const SIZES = [
   [430, 932],
 ] as const;
 
-/** The menu has one line more on an iPhone, about its silent mode. */
-const userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) AppleWebKit/605.1.15';
-
 const LEVELS = ['easy', 'normal', 'hard'] as const;
 const tableOf = (size: number) =>
   Array.from({ length: size - 1 }, (_, persona) => ({ kind: 'bot', level: LEVELS[persona % 3], persona }));
@@ -20,7 +17,7 @@ const tableOf = (size: number) =>
 for (const lang of ['th', 'en'] as const satisfies Lang[]) {
   for (const [width, height] of SIZES) {
     test.describe(`${width}×${height} ${lang}`, () => {
-      test.use({ lang, viewport: { width, height }, userAgent });
+      test.use({ lang, viewport: { width, height } });
 
       test('nothing has to be scrolled before the game', async ({ phone }) => {
         const { page, t } = phone;
@@ -29,6 +26,9 @@ for (const lang of ['th', 'en'] as const satisfies Lang[]) {
         await phone.tap(t.home.howTo);
         await phone.expectToFit();
         await phone.tap(t.help.tutorial);
+        await expect(page.getByText(t.sound.check)).toBeVisible();
+        await phone.expectToFit();
+        await phone.tap(t.sound.on);
         for (const taps of [[3], [5], [2, 8], [7]]) {
           await phone.expectToFit();
           for (const cell of taps) await page.locator('.tutorial-card .cell').nth(cell).click();
@@ -44,7 +44,7 @@ for (const lang of ['th', 'en'] as const satisfies Lang[]) {
       for (const seats of [2, 4, 8]) {
         test(`nothing has to be scrolled in a game for ${seats}`, async ({ phone }) => {
           const { page, t } = phone;
-          await phone.open({ lang, learned: true, bots: tableOf(seats) });
+          await phone.open({ lang, learned: true, asked: true, bots: tableOf(seats) });
           await phone.tap(t.home.play);
           await phone.expectToFit();
           await phone.tap(t.table.start);
@@ -77,10 +77,10 @@ for (const lang of ['th', 'en'] as const satisfies Lang[]) {
 
       test('nothing has to be scrolled on top of a game', async ({ phone }) => {
         const { page, t } = phone;
-        await phone.open({ lang, learned: true, bots: tableOf(8) });
+        await phone.open({ lang, learned: true, asked: true, bots: tableOf(8) });
         await phone.startGame();
         await phone.tap(t.play.menu);
-        await expect(page.getByText(t.feel.silenced)).toBeVisible();
+        await expect(page.getByText(t.feel.unheard)).toBeVisible();
         await phone.expectToFit();
         await phone.tap(t.home.howTo);
         await phone.expectToFit();

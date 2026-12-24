@@ -24,6 +24,14 @@ export const th = {
     version: (version: string) => `รุ่นทดสอบ ${version}`,
   },
 
+  sound: {
+    title: 'เปิดเสียงไหม?',
+    why: 'มีเสียงรถแข่งทั้งเกม ดังแม้เครื่องอยู่ในโหมดเงียบ และเพลงจากแอปอื่นอาจหยุด',
+    on: 'เล่นแบบมีเสียง',
+    off: 'เล่นแบบเงียบ',
+    check: 'เลือกมีเสียงแล้วจะได้ยินรถออกตัวทันที ถ้าไม่ได้ยิน ให้เพิ่มเสียงเครื่อง เปลี่ยนใจได้ที่ปุ่มลำโพง',
+  },
+
   table: {
     title: 'โต๊ะนี้มีใครบ้าง',
     add: 'เพิ่มบอท',
@@ -69,7 +77,7 @@ export const th = {
     off: 'ปิด',
     mute: 'ปิดเสียง',
     unmute: 'เปิดเสียง',
-    silenced: 'ไม่ได้ยินเสียง? ปิดโหมดเงียบของ iPhone ก่อน',
+    unheard: 'ไม่ได้ยินเสียง? เพิ่มเสียงเครื่อง ปิดโหมดเงียบ และดูว่าต่อหูฟังค้างไว้ไหม',
   },
 
   hint: {
@@ -145,7 +153,8 @@ export const th = {
       `ต่อเลข: ปกติ ${median} วิ ช้าสุด 10% เกิน ${slow} วิ หมดเวลา ${timeUps} ข้าม ${passes}`,
     answers: (more: string, when: string) => `อยากเล่นอีก: ${more} / เข้าใจกติกา: ${when}`,
     device: (size: string, phone: string) => `จอ: ${size} ${phone}`,
-    feel: (sound: boolean, vibration: boolean) => `เสียง: ${sound ? 'เปิด' : 'ปิด'} สั่น: ${vibration ? 'เปิด' : 'ปิด'}`,
+    feel: (sound: boolean, played: number, vibration: boolean) =>
+      `เสียง: ${sound ? 'เปิด' : 'ปิด'} (เล่นไป ${played} ครั้ง) สั่น: ${vibration ? 'เปิด' : 'ปิด'}`,
   },
 
   tutorial: {

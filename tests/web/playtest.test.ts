@@ -58,6 +58,7 @@ const reportOf = (lang: Lang, change: Partial<Report> = {}) => {
       screen: { width: 390, height: 664 },
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_1 like Mac OS X) AppleWebKit/605.1.15',
       sound: true,
+      played: 143,
       vibration: false,
       ...change,
     },
@@ -100,8 +101,15 @@ describe('the text that testers send', () => {
   });
 
   it('says whether the game could be heard and felt', () => {
-    expect(reportOf('en')).toMatch(/Sound: on, vibration: off$/);
-    expect(reportOf('th', { sound: false, vibration: true })).toMatch(/เสียง: ปิด สั่น: เปิด$/);
+    expect(reportOf('en')).toMatch(/Sound: on \(143 played\), vibration: off$/);
+    expect(reportOf('th', { sound: false, played: 0, vibration: true })).toMatch(/เสียง: ปิด \(เล่นไป 0 ครั้ง\) สั่น: เปิด$/);
+  });
+
+  it('says which phone it was, and whether the game ran inside LINE', () => {
+    const inLine = (userAgent: string) => reportOf('en', { userAgent }).split('\n').at(-2);
+    expect(inLine('Mozilla/5.0 (iPhone; CPU iPhone OS 26_5 like Mac OS X) Safari Line/16.0.0')).toBe('Screen: 390×664 iPhone (LINE)');
+    expect(inLine('Mozilla/5.0 (Linux; Android 16; K; wv) Safari/537.36 Line/16.0.0/IAB')).toBe('Screen: 390×664 Android (LINE)');
+    expect(inLine('Mozilla/5.0 (Linux; Android 16; K) Chrome/145.0.0.0 Mobile Safari/537.36')).toBe('Screen: 390×664 Android');
   });
 
   it('leaves out the first mark after the first game, and says when the tutorial was skipped', () => {

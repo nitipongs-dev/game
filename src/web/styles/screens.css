@@ -568,6 +568,31 @@ body:has(.home) {
   -webkit-user-select: text;
 }
 
+/* The question before the first game */
+.sound-question p {
+  line-height: 1.4;
+}
+
+.sound-question p:last-child {
+  font-size: 14px;
+}
+
+.sound-question svg {
+  width: 1.35em;
+  height: 1.35em;
+  margin-right: 4px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.32em;
+}
+
+.sound-question .icon-solid {
+  fill: currentColor;
+}
+
 /* How to play */
 .help {
   display: grid;

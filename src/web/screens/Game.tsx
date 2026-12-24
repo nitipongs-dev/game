@@ -136,6 +136,7 @@ export function Game({ room, visit, games, onFinish, onLeave }: Props) {
                 screen: { width: innerWidth, height: innerHeight },
                 userAgent: navigator.userAgent,
                 sound,
+                played: speaker.played,
                 vibration,
               },
               t,

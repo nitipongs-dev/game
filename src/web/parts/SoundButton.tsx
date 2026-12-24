@@ -1,7 +1,7 @@
-import { canBeSilenced, useFeel } from '../feel.ts';
+import { useFeel } from '../feel.ts';
 import { useLanguage } from '../text/index.ts';
 
-function SpeakerIcon({ on }: { on: boolean }) {
+export function SpeakerIcon({ on }: { on: boolean }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path className="icon-solid" d="M4 9.5h3.5L12 6v12l-4.5-3.5H4Z" />
@@ -53,7 +53,7 @@ export function FeelSwitches() {
           </span>
         </button>
       ))}
-      {sound && canBeSilenced() && <p>{t.feel.silenced}</p>}
+      {sound && <p>{t.feel.unheard}</p>}
     </div>
   );
 }

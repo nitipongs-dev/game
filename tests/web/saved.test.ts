@@ -29,7 +29,7 @@ describe('what the phone remembers', () => {
 
   it('brings back what was saved', () => {
     const bots = [{ kind: 'bot', level: 'hard', persona: 6 }];
-    const saved = { lang: 'th', bots, learned: true, games: 12, sound: false, vibration: false };
+    const saved = { lang: 'th', bots, learned: true, games: 12, asked: true, sound: true, vibration: false };
     expect(loadFrom(JSON.stringify(saved))).toEqual(saved);
   });
 
@@ -40,6 +40,14 @@ describe('what the phone remembers', () => {
     expect(loadFrom('{"sound":false}')).toMatchObject({ sound: false, vibration: true });
   });
 
+  it('knows who has never said whether the game may be heard', () => {
+    expect(newcomer.asked).toBe(false);
+    // Version 0.3.0 switched the sound on without asking.
+    expect(loadFrom('{"learned":true,"sound":true}').asked).toBe(false);
+    expect(loadFrom('{"learned":true,"sound":false}').asked).toBe(true);
+    expect(loadFrom('{"asked":true,"sound":true}')).toMatchObject({ asked: true, sound: true });
+  });
+
   it.each([
     ['text that is not JSON', '{"lang":'],
     ['a value of another kind', 'null'],
@@ -48,7 +56,7 @@ describe('what the phone remembers', () => {
     ['a bot that does not exist', '{"bots":[{"kind":"bot","level":"easy","persona":7}]}'],
     ['an unknown level', '{"bots":[{"kind":"bot","level":"expert","persona":1}]}'],
     ['an empty seat', '{"bots":[null]}'],
-    ['odd values everywhere', '{"lang":"xx","learned":"yes","games":"many","bots":7,"sound":"loud","vibration":0}'],
+    ['odd values everywhere', '{"lang":"xx","learned":"yes","games":"many","bots":7,"asked":1,"sound":"loud","vibration":0}'],
   ])('falls back to a fresh start when it finds %s', (_, stored) => {
     expect(loadFrom(stored)).toEqual(newcomer);
   });

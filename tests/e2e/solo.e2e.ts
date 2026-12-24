@@ -15,6 +15,7 @@ test('a newcomer learns the game, plays it to the end and plays again', async ({
   const { page, t } = phone;
   await phone.open();
   await phone.tap(t.home.play);
+  await phone.tap(t.sound.on);
   await expect(page.getByText(t.tutorial.steps.mark.text)).toBeVisible();
   for (const [step, taps] of [['mark', [3]], ['line', [5]], ['combo', [2, 8]], ['shift', [7]]] as const) {
     await expect(phone.button(t.next)).toBeDisabled();
@@ -48,7 +49,7 @@ test('a newcomer learns the game, plays it to the end and plays again', async ({
 
 test('a game plays itself to the end when nobody touches the phone', async ({ phone }) => {
   const { page, t } = phone;
-  await phone.open({ learned: true });
+  await phone.open({ learned: true, asked: true });
   await phone.startGame();
   await phone.wait(TIMERS.reveal + TIMERS.mark + 0.2);
   await expect(page.locator('.hint')).toContainText(t.hint.timeUp);
@@ -58,7 +59,7 @@ test('a game plays itself to the end when nobody touches the phone', async ({ ph
 
 test.describe('the clock stands still', () => {
   test.beforeEach(async ({ phone }) => {
-    await phone.open({ learned: true });
+    await phone.open({ learned: true, asked: true });
     await phone.startGame();
     await phone.wait(5);
   });
@@ -104,7 +105,7 @@ test.describe('the clock stands still', () => {
 test('leaving takes two taps, and whatever closes the menu brings the game back', async ({ phone }) => {
   const { page, t } = phone;
   const menu = page.getByRole('dialog', { name: t.menu.title });
-  await phone.open({ learned: true });
+  await phone.open({ learned: true, asked: true });
   await phone.startGame();
   // The second time in a row, a browser closes the menu without letting the page object.
   for (const close of [() => page.goBack(), () => page.keyboard.press('Escape'), () => page.keyboard.press('Escape')]) {
@@ -123,11 +124,12 @@ test('leaving takes two taps, and whatever closes the menu brings the game back'
   await expect(phone.button(t.home.play)).toBeVisible();
 });
 
-test('the phone remembers the language, the table and the finished tutorial', async ({ phone }) => {
+test('the phone remembers the language, the table, the finished tutorial and the wish for silence', async ({ phone }) => {
   const { page } = phone;
   await phone.open();
   await phone.tap('EN');
   await phone.tap('Play vs bots');
+  await phone.tap('Play in silence');
   await phone.tap('Skip');
   await phone.tap('Remove Rocket');
   await page.getByRole('group', { name: 'Skill of Vroom' }).getByRole('button', { name: 'Hard' }).click();
@@ -136,12 +138,14 @@ test('the phone remembers the language, the table and the finished tutorial', as
   await expect(page.getByRole('listitem').filter({ hasText: 'Hard' })).toHaveCount(2);
   await expect(page.getByRole('group', { name: 'Skill of Vroom' }).getByRole('button', { name: 'Hard' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await phone.tap('Back');
+  await expect(phone.button('Turn the sound on')).toBeVisible();
 });
 
 test('a tester copies a text with the numbers of the game and no names', async ({ phone, context }) => {
   const { page, t } = phone;
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await phone.open({ learned: true });
+  await phone.open({ learned: true, asked: true });
   await phone.startGame();
   await phone.playUntil(({ screen }) => screen === 'final');
   await phone.tap(t.final.feedback);
@@ -152,5 +156,6 @@ test('a tester copies a text with the numbers of the game and no names', async (
   const text = await page.evaluate(() => navigator.clipboard.readText());
   expect(text).toContain(`${t.feedback.wantsMore.yes} / `);
   expect(text).toContain(t.feedback.understood.round);
+  expect(text).toMatch(/เสียง: เปิด \(เล่นไป [1-9]\d+ ครั้ง\) สั่น: เปิด$/);
   for (const name of t.bots) expect(text).not.toContain(name);
 });
